@@ -1,8 +1,8 @@
 # Lantern Labyrinth
 
-[![make.fun](https://img.shields.io/badge/make.fun-best--maze--game--20261212--1200-ffd166)](https://make.fun/bounty/best-maze-game-20261212-1200)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Plays offline](https://img.shields.io/badge/plays-offline%20static%20files-blue)](#play-it)
+[![make.fun · best-maze-game-20261212-1200](https://make.fun/badge/best-maze-game-20261212-1200.svg)](https://make.fun/bounty/best-maze-game-20261212-1200?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
+[![rank](https://make.fun/badge/best-maze-game-20261212-1200/Thabiiey411beta/best-maze-game-20261212-1200/rank.svg)](https://make.fun/bounty/best-maze-game-20261212-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
+[![reward](https://make.fun/badge/best-maze-game-20261212-1200/Thabiiey411beta/best-maze-game-20261212-1200/reward.svg)](https://make.fun/bounty/best-maze-game-20261212-1200?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
 
 A complete, original maze game for the make.fun **best maze game** bounty
 (`best-maze-game-20261212-1200`). Carry your lantern through five labyrinths —
