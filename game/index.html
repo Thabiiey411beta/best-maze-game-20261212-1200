@@ -1,76 +1,69 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lantern Labyrinth — a maze game</title>
-<meta name="description" content="Carry your lantern through five guarded labyrinths. Find every key, open the gates, dodge the sentries and reach the glowing exit before your light dies.">
+<title>Lantern Labyrinth — a timed, counted maze run</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main id="shell">
-  <header id="topbar">
-    <div id="brand">
-      <h1>Lantern Labyrinth</h1>
-      <p id="level-name">The Sunken Gate</p>
-    </div>
-    <div id="stats" aria-label="Run statistics">
-      <div class="stat"><span class="stat-label">Time</span><span id="stat-time">0:00</span></div>
-      <div class="stat"><span class="stat-label">Par</span><span id="stat-par">1:15</span></div>
-      <div class="stat"><span class="stat-label">Steps</span><span id="stat-steps">0</span></div>
-      <div class="stat"><span class="stat-label">Score</span><span id="stat-score">0</span></div>
-      <div class="stat"><span class="stat-label">Keys</span><span id="stat-keys">0 / 1</span></div>
-      <div class="stat"><span class="stat-label">Gems</span><span id="stat-gems">0</span></div>
-      <div class="stat"><span class="stat-label">Hearts</span><span id="stat-hearts">♥♥♥</span></div>
-      <div class="stat"><span class="stat-label">Map</span><span id="stat-map">0%</span></div>
-    </div>
-  </header>
+<header>
+  <h1>Lantern Labyrinth</h1>
+  <div class="hud" aria-label="Run status">
+    <span class="hud-item">Level <b id="hud-level">1 / 5</b></span>
+    <span class="hud-item">⏱ Time <b id="hud-time">0:00</b> <small>/ par <span id="hud-par">1:15</span></small></span>
+    <span class="hud-item">Steps <b id="hud-steps">0</b></span>
+    <span class="hud-item">Score <b id="hud-score">0</b></span>
+    <span class="hud-item">Keys <b id="hud-keys">0</b></span>
+    <span class="hud-item">◆ Gems <b id="hud-gems">0 / 6</b></span>
+    <span class="hud-item hearts" id="hud-hearts">Hearts ●●●</span>
+    <span class="hud-item">Map <b id="hud-map">0%</b></span>
+  </div>
+</header>
 
-  <section id="stage">
-    <canvas id="board" width="980" height="620"></canvas>
-    <aside id="side">
-      <h2>Map — fills as you explore</h2>
-      <canvas id="minimap" width="300" height="220"></canvas>
-      <div id="lantern-box">
-        <div id="lantern-label"><span>Lantern oil</span><span id="lantern-pct">100%</span></div>
-        <div id="lantern-track"><div id="lantern-fill"></div></div>
-        <p class="hint-text">Your light shrinks as oil burns. Grab orange flasks to refill it.</p>
-      </div>
-      <div id="legend">
-        <p><span class="swatch exit"></span> Glowing EXIT — reach it</p>
-        <p><span class="swatch key"></span> Gold key — opens a gate</p>
-        <p><span class="swatch gate"></span> Locked gate on the way out</p>
-        <p><span class="swatch gem"></span> Gem — 150 points, off the path</p>
-        <p><span class="swatch sentry"></span> Sentry — catching you costs a heart</p>
-        <p><span class="swatch trap"></span> Spikes — a wrong turn that bites</p>
-      </div>
-      <div id="controls">
-        <button id="btn-hint" type="button">Compass hint (H) · 3 left</button>
-        <button id="btn-pause" type="button">Pause (P)</button>
-        <button id="btn-restart" type="button">Restart level (R)</button>
-        <button id="btn-mute" type="button">Sound on (M)</button>
-      </div>
-      <p id="howto">Move with <b>WASD / arrow keys</b>, or <b>click a corridor</b> and you will walk the route. Every run is timed and every step counted — beat par for bonus points.</p>
-      <p id="message" role="status"></p>
-    </aside>
-
-    <div id="overlay">
-      <div id="overlay-card">
+<main>
+  <section class="stage">
+    <canvas id="game" width="920" height="640" aria-label="Maze"></canvas>
+    <div id="overlay" class="overlay hidden">
+      <div class="overlay-card">
         <h2 id="overlay-title">Lantern Labyrinth</h2>
-        <p id="overlay-body">Five labyrinths, each darker and better guarded than the last. Find the gold keys hidden in dead ends, open the gates sealing the way out, and reach the glowing EXIT before your lantern dies.</p>
-        <ul id="overlay-rules">
-          <li><b>Move:</b> WASD / arrows, or click a corridor to walk there</li>
-          <li><b>Map:</b> corridors you walk fill in on the map — 100% is a perfect chart</li>
-          <li><b>Sentries</b> patrol and chase; spikes and wrong turns cost you</li>
-          <li><b>Timed and counted:</b> beat par, gather gems, spend hints wisely</li>
-        </ul>
-        <button id="btn-start" type="button">Light the lantern — Level 1</button>
-        <p id="overlay-foot">Original game, drawn and sounded entirely in code. No downloads, plays offline.</p>
+        <div id="overlay-body"></div>
+        <button id="overlay-btn" type="button">Start</button>
       </div>
     </div>
+    <p id="message" role="status"></p>
   </section>
-  <footer>Level <span id="foot-level">1</span> of 5 · Best score <span id="foot-best">0</span> · A complete maze game: visible maze, marked exit, filling map, timed and counted run</footer>
+
+  <aside class="sidebar">
+    <h2>Charted map</h2>
+    <canvas id="minimap" width="280" height="196" aria-label="Minimap of explored corridors"></canvas>
+    <div class="oil">
+      <span>Lantern oil</span>
+      <div class="oil-track"><div id="oil-fill"></div></div>
+    </div>
+    <div class="buttons">
+      <button id="btn-hint" type="button">Compass hint (<span id="hud-hints">3</span>) · H</button>
+      <button id="btn-pause" type="button">⏸ Pause · P</button>
+      <button id="btn-restart" type="button">↺ Restart level · R</button>
+      <button id="btn-mute" type="button">Sound on (M)</button>
+    </div>
+    <div class="legend">
+      <h3>Legend</h3>
+      <ul>
+        <li><span class="swatch exit"></span> Glowing EXIT door — reach it</li>
+        <li><span class="swatch key"></span> Gold key — opens a barred gate</li>
+        <li><span class="swatch gate"></span> Locked gate on the way out</li>
+        <li><span class="swatch gem"></span> Gem +100 · <span class="swatch flask"></span> oil flask +35</li>
+        <li><span class="swatch spike"></span> Spike trap — costs a heart</li>
+        <li><span class="swatch sentry"></span> Sentry — caught = back to entrance</li>
+      </ul>
+    </div>
+    <p class="howto"><b>WASD / arrow keys</b> walk, or <b>click any corridor</b> and your
+    lantern-bearer pathfinds there. Chart corridors to fill the map; detour for gems;
+    beat par for bonus points.</p>
+  </aside>
 </main>
+
 <script type="module" src="src/game.js"></script>
 </body>
 </html>

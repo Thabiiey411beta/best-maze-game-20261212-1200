@@ -1,73 +1,71 @@
-# Lantern Labyrinth
+# best-maze-game-20261212-1200
 
 [![make.fun · best-maze-game-20261212-1200](https://make.fun/badge/best-maze-game-20261212-1200.svg)](https://make.fun/bounty/best-maze-game-20261212-1200?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
 [![rank](https://make.fun/badge/best-maze-game-20261212-1200/Thabiiey411beta/best-maze-game-20261212-1200/rank.svg)](https://make.fun/bounty/best-maze-game-20261212-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
 [![reward](https://make.fun/badge/best-maze-game-20261212-1200/Thabiiey411beta/best-maze-game-20261212-1200/reward.svg)](https://make.fun/bounty/best-maze-game-20261212-1200?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
 
-A complete, original maze game for the make.fun **best maze game** bounty
-(`best-maze-game-20261212-1200`). Carry your lantern through five labyrinths —
-The Sunken Gate, Mosslight Halls, The Drowned Library, Ember Vaults and the
-Heart of the Lantern — each bigger, darker and better guarded than the last.
+# Lantern Labyrinth
 
-![Mid-run: charted corridors, a locked gate, a sentry and the glowing exit](screenshots/2-key-and-sentry.jpg)
+A complete, timed-and-counted maze game for the desktop browser. Five seeded
+mazes of growing size — the Sunken Gatehouse, Mosslight Tunnels, the Ember
+Vaults, the Frostbound Archive, and the Heart of the Labyrinth — each with its
+own palette, par time, locked gates and patrolling sentries.
 
-## The game
+You carry one lantern. Its oil drains as you walk, so detours are a decision,
+not a default: gold keys hide in dead ends and open the barred gates standing
+on the way out, gems sit off the beaten path for +100 each, oil flasks keep
+the light alive, spike traps and sentries cost hearts and send you back to
+the entrance. The whole maze is visible as a dim silhouette with the EXIT
+door glowing through the dark, corridors you have walked light up, and the
+sidebar minimap fills in only where you have actually been — with your map
+percentage, clock, step count, score, keys, gems and hearts always on screen.
+A limited compass hint (H, −150 points) draws a dotted trail to the next key
+or the exit when you are truly lost.
 
-- **A maze you can see, a way out worth finding.** The glowing EXIT is always
-  marked; the route to it is sealed by locked gates, and the gold keys that
-  open them hide in dead ends off the solution path.
-- **A map that fills as you go.** Explored corridors light up on the board and
-  fill in on the minimap, cell by cell, with a charted percentage in the HUD.
-- **A run that is timed and counted.** Timer against par, step counter, score,
-  keys, gems, hearts and lantern oil are always on screen; beating par pays a
-  bonus, and the victory card totals your time and steps across all five levels.
-- **Wrong turns cost something.** Sentries patrol and chase (caught = a heart
-  and a trip back to the entrance), spikes bite for points and seconds, and
-  your lantern burns down the whole time — orange oil flasks refill it.
-- **Tools that change the route.** Three compass hints per run point at the
-  next key or the exit, at a score cost. Gems reward leaving the path.
-- **Keyboard and mouse.** WASD / arrow keys to walk, or click any corridor and
-  you pathfind there. Pause (P), restart (R), mute (M), hint (H).
+## Play
 
-Everything is drawn and sounded in code — canvas shapes and synthesized
-WebAudio blips, no image or audio assets, no network requests.
+Open `game/index.html` in a desktop browser (or serve the `game/` folder with
+any static server). No network, no assets, no build step — canvas shapes and
+WebAudio blips only.
 
-## Play it
+- **WASD / arrow keys** — walk (smooth, cell to cell)
+- **Mouse click** — click any corridor and the lantern-bearer pathfinds there
+- **H** — compass hint · **P** — pause · **R** — restart level · **M** — mute
 
-Serve the `game/` folder with any static file server and open `index.html` in
-a desktop browser:
+Beat par for a time bonus, chart more of the map for a mapping bonus, and
+escape all five depths for the victory screen.
 
-```sh
-npx serve game        # or: python3 -m http.server -d game
-```
+## How it is built
 
-`game/index.html?shot=1` … `?shot=4` rebuild the four entry screenshots from
-the game's own code (same generator, same renderer, fixed seeds).
-
-## Structure
+Original work, split into clearly-named modules under `game/src/`:
 
 | File | Job |
 | --- | --- |
-| `game/index.html` | Page shell: HUD, minimap panel, legend, overlays |
-| `game/style.css` | Layout and theme |
-| `game/src/game.js` | State and rules: movement, sentries, scoring, levels, input |
-| `game/src/maze-generator.js` | Seeded maze generation, braiding, placement, solvability check |
-| `game/src/renderer.js` | Canvas drawing: maze, fog of exploration, minimap, particles |
-| `game/src/levels.js` | The five depths: sizes, guards, pars, palettes |
-| `game/src/audio.js` | Synthesized sound effects |
-| `game/src/rng.js` | Seeded random numbers |
-| `main.ts` | Hand-in program: copies `game/` + `screenshots/`, writes `dossier.json` |
-| `vendor/makefun-game.ts` | The kit's dossier library, unchanged |
+| `game/index.html` | Page shell: HUD, canvas stage, minimap sidebar, overlays |
+| `game/style.css` | Layout and HUD styling |
+| `game/src/rng.js` | Seeded PRNG (mulberry32) so every maze is reproducible |
+| `game/src/levels.js` | The five levels: size, gates, sentries, par, palette |
+| `game/src/maze-generator.js` | Recursive-backtracker generation + braiding, exit at the farthest cell, gates on the solution path, keys in reachable dead ends, BFS pathfinding and a solvability proof |
+| `game/src/audio.js` | WebAudio blips — no audio files |
+| `game/src/renderer.js` | Canvas scene (fog, lantern glow, minimap) |
+| `game/src/game.js` | Game state, input, sentries, scoring, overlays, screenshot staging (`?shot=1..4`) |
 
-Mazes are generated with a recursive backtracker, braided so dead ends loop,
-and verified solvable before play: every key is reachable with the gates shut,
-and the exit is the farthest cell from the entrance. A 200-seed sweep per
-level passes 200/200.
+Fairness is verified, not hoped for: the generator proves with BFS that each
+key is reachable while its gate is still shut, and a Node sweep over 300 seeds
+per level (1,500 mazes) confirms every generated maze is solvable.
 
-## Hand in
+`main.ts` is the competition entry point: it copies `game/` and
+`screenshots/` to `MAKEFUN_OUTPUT_DIR` (or `/output`) and writes
+`dossier.json` via the kit's `buildDossier` in `vendor/makefun-game.ts`.
+Output is deterministic across runs.
 
-```sh
-mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-```
+## Screenshots
 
-Node 22.18 or later. MIT licensed — see [LICENSE](LICENSE).
+1. `screenshots/1-opening.jpg` — Level 1 mid-run: charted corridors, locked gate, gold key, sentry, glowing EXIT, filling minimap
+2. `screenshots/2-ember-vaults.jpg` — Level 3, through the first gate, sentry hunting
+3. `screenshots/3-compass-heart.jpg` — Level 5 with the compass trail lit and oil running low
+4. `screenshots/4-victory.jpg` — Victory: all five depths escaped, final score/time/steps
+
+## License
+
+MIT — see [LICENSE](LICENSE).

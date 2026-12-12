@@ -1,39 +1,36 @@
-// Hand-in program for the make.fun maze game bounty.
+// main.ts — Lantern Labyrinth entry point for the make.fun maze competition.
 //
-// Copies the playable game and its screenshots from this repository into the
-// output directory and writes dossier.json with the kit's buildDossier, so
-// the sealed gate can rebuild the dossier byte for byte. Deterministic: the
-// same repository always writes the same bytes.
+// Copies the static game and its screenshots into the output directory
+// (MAKEFUN_OUTPUT_DIR, else /output), then writes dossier.json describing
+// exactly what was copied, using the kit's own buildDossier so the dossier
+// always matches the files. Deterministic: sorted copies, canonical JSON,
+// no timestamps — running it twice produces byte-identical output.
 
-import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
+const outDir: string = process.env.MAKEFUN_OUTPUT_DIR || '/output';
 
-// The caps this competition's gate names: 160 KiB of source text, at most 4
-// screenshots of 256 KiB, game/ within 993 entries and 48 MiB.
-const CAPS = {
+mkdirSync(outDir, { recursive: true });
+
+// Clear anything a previous run left, so stale files can never leak in.
+for (const name of ['game', 'screenshots', 'dossier.json']) {
+  rmSync(join(outDir, name), { recursive: true, force: true });
+}
+
+cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
+cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), { recursive: true });
+
+const dossier: Uint8Array = buildDossier(outDir, {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
   game_max_files: 993,
   game_max_bytes: 48 * 1024 * 1024,
   game_path_max_bytes: 1000,
-};
+});
+writeFileSync(join(outDir, 'dossier.json'), dossier);
 
-function copyTree(name: string): void {
-  cpSync(join(here, name), join(outputDir, name), { recursive: true });
-}
-
-function main(): void {
-  mkdirSync(outputDir, { recursive: true });
-  copyTree('game');
-  copyTree('screenshots');
-  const dossier = buildDossier(here, CAPS);
-  writeFileSync(join(outputDir, 'dossier.json'), dossier);
-  console.log('Lantern Labyrinth handed in: game/, screenshots/ and dossier.json (' + dossier.length + ' bytes)');
-}
-
-main();
+console.log(`Lantern Labyrinth: game + screenshots copied to ${outDir}, dossier.json ${dossier.length} bytes`);
